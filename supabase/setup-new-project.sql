@@ -1,6 +1,9 @@
 -- One-time setup for a fresh Supabase project (Inowix website).
 -- Paste this whole file into Supabase Dashboard -> SQL Editor -> New query, then click Run.
 -- It runs the three files in supabase/migrations in dependency order (the CMS file needs is_admin first).
+--
+-- ALREADY HAVE blogs/contact_leads/user_roles? Do NOT run this file (it will fail on
+-- CREATE TYPE blog_status). Run supabase/setup-cms-only.sql instead.
 
 -- ===========================================================================
 -- 20250925220905_3972d7b7-ca9c-49b3-8a1a-b371f50e0300.sql
