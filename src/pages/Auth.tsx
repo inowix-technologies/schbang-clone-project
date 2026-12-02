@@ -17,7 +17,7 @@ const Auth = () => {
   const [fullName, setFullName] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, isAdmin } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -44,12 +44,19 @@ const Auth = () => {
           description: error.message,
           variant: "destructive"
         });
-      } else {
+      } else if (isAdmin) {
         toast({
           title: "Success",
           description: "Signed in successfully!"
         });
         navigate('/admin');
+      } else {
+        // Signed in, but this account has no admin role — don't bounce to /admin.
+        toast({
+          title: "Signed in",
+          description: "Your account doesn't have admin access.",
+        });
+        navigate('/');
       }
     } catch (error) {
       toast({

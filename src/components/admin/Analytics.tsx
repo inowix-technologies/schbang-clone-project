@@ -137,8 +137,16 @@ export const Analytics = () => {
       const contactedLeads = allLeadsData?.filter(l => l.status === 'contacted' || l.status === 'qualified').length || 0;
       const conversionRate = totalLeads > 0 ? (contactedLeads / totalLeads) * 100 : 0;
 
-      // Calculate average response time (mock data for now)
-      const avgResponseTime = 2.5; // hours
+      // Average time from creation to last status/notes update for leads that left "new".
+      const responded = (allLeadsData || []).filter(
+        l => l.status && l.status !== 'new' && l.created_at && l.updated_at,
+      );
+      const avgResponseTime = responded.length > 0
+        ? responded.reduce((sum, l) => {
+            const ms = new Date(l.updated_at!).getTime() - new Date(l.created_at!).getTime();
+            return sum + (ms > 0 ? ms : 0);
+          }, 0) / responded.length / (1000 * 60 * 60)
+        : 0;
 
       // Top performing blogs
       const topPerformingBlogs = (allBlogsData || [])
@@ -242,7 +250,7 @@ export const Analytics = () => {
         leadSources
       });
 
-    } catch (error: any) {
+    } catch (error) {
       console.error('Analytics fetch error:', error);
     } finally {
       setIsLoading(false);
@@ -253,55 +261,69 @@ export const Analytics = () => {
     fetchAnalyticsData();
   }, [timeRange]);
 
+  /** Quote-doubles and neutralizes formula prefixes so Excel/Sheets can't execute cell content. */
+  const csvCell = (value: string | number | null | undefined) => {
+    let s = String(value ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return `"${s.replace(/"/g, '""')}"`;
+  };
+
+  const downloadCsv = (filename: string, rows: (string | number)[][]) => {
+    const csv = rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const exportToCSV = async () => {
     setExportingData(true);
     try {
-      // Fetch all data for export
-      const { data: allBlogs } = await supabase.from('blogs').select('*');
-      const { data: allLeads } = await supabase.from('contact_leads').select('*');
+      const { data: allBlogs } = await supabase
+        .from('blogs')
+        .select('title, status, views, created_at, published_at, tags')
+        .order('created_at', { ascending: false })
+        .limit(5000);
+      const { data: allLeads } = await supabase
+        .from('contact_leads')
+        .select('name, email, company, status, source, created_at')
+        .order('created_at', { ascending: false })
+        .limit(5000);
 
-      // Create CSV content
-      const blogsCSV = [
-        ['Title', 'Status', 'Views', 'Created At', 'Published At', 'Tags'].join(','),
-        ...(allBlogs || []).map(blog => [
-          `"${blog.title}"`,
-          blog.status,
-          blog.views || 0,
-          blog.created_at,
-          blog.published_at || '',
-          `"${(blog.tags || []).join(', ')}"` 
-        ].join(','))
-      ].join('\n');
+      downloadCsv(
+        `blogs-export-${format(new Date(), 'yyyy-MM-dd')}.csv`,
+        [
+          ['Title', 'Status', 'Views', 'Created At', 'Published At', 'Tags'],
+          ...(allBlogs || []).map(blog => [
+            blog.title,
+            blog.status,
+            blog.views || 0,
+            blog.created_at,
+            blog.published_at || '',
+            (blog.tags || []).join(', '),
+          ]),
+        ],
+      );
 
-      const leadsCSV = [
-        ['Name', 'Email', 'Company', 'Status', 'Source', 'Created At'].join(','),
-        ...(allLeads || []).map(lead => [
-          `"${lead.name}"`,
-          lead.email,
-          `"${lead.company || ''}"`,
-          lead.status,
-          lead.source || 'Direct',
-          lead.created_at
-        ].join(','))
-      ].join('\n');
-
-      // Download blogs CSV
-      const blogsBlob = new Blob([blogsCSV], { type: 'text/csv' });
-      const blogsUrl = URL.createObjectURL(blogsBlob);
-      const blogsLink = document.createElement('a');
-      blogsLink.href = blogsUrl;
-      blogsLink.download = `blogs-export-${format(new Date(), 'yyyy-MM-dd')}.csv`;
-      blogsLink.click();
-
-      // Download leads CSV
       setTimeout(() => {
-        const leadsBlob = new Blob([leadsCSV], { type: 'text/csv' });
-        const leadsUrl = URL.createObjectURL(leadsBlob);
-        const leadsLink = document.createElement('a');
-        leadsLink.href = leadsUrl;
-        leadsLink.download = `leads-export-${format(new Date(), 'yyyy-MM-dd')}.csv`;
-        leadsLink.click();
-      }, 500);
+        downloadCsv(
+          `leads-export-${format(new Date(), 'yyyy-MM-dd')}.csv`,
+          [
+            ['Name', 'Email', 'Company', 'Status', 'Source', 'Created At'],
+            ...(allLeads || []).map(lead => [
+              lead.name,
+              lead.email,
+              lead.company || '',
+              lead.status,
+              lead.source || 'Direct',
+              lead.created_at,
+            ]),
+          ],
+        );
+      }, 300);
 
     } catch (error) {
       console.error('Export error:', error);
@@ -335,7 +357,9 @@ export const Analytics = () => {
     {
       title: "Conversion Rate",
       value: `${data.conversionRate.toFixed(1)}%`,
-      change: `${data.avgResponseTime}h avg response`,
+      change: data.avgResponseTime > 0
+        ? `${data.avgResponseTime < 1 ? Math.round(data.avgResponseTime * 60) + 'm' : data.avgResponseTime.toFixed(1) + 'h'} avg response`
+        : 'No responded leads yet',
       icon: Target,
       color: "text-orange-400"
     }
@@ -350,7 +374,7 @@ export const Analytics = () => {
           <p className="text-white/60">Comprehensive insights into your business performance</p>
         </div>
         <div className="flex gap-3">
-          <Select value={timeRange} onValueChange={(value: any) => setTimeRange(value)}>
+          <Select value={timeRange} onValueChange={(value) => setTimeRange(value as typeof timeRange)}>
             <SelectTrigger className="w-32 bg-white/10 border-white/20 text-white">
               <SelectValue />
             </SelectTrigger>

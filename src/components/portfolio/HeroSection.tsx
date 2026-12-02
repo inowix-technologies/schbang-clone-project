@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 
@@ -7,7 +7,7 @@ interface HeroSectionProps {
 }
 
 const HeroSection = ({ className }: HeroSectionProps) => {
-  const containerVariants = useMemo(() => ({
+  const containerVariants = useMemo<Variants>(() => ({
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
@@ -18,7 +18,7 @@ const HeroSection = ({ className }: HeroSectionProps) => {
     },
   }), []);
 
-  const itemVariants = useMemo(() => ({
+  const itemVariants = useMemo<Variants>(() => ({
     hidden: { opacity: 0, y: 20 },
     visible: {
       opacity: 1,

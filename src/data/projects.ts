@@ -1,7 +1,11 @@
+import type { ComponentType, ReactNode } from 'react';
+
 export type ProjectCategory = 'Apps' | 'AI' | 'SaaS' | 'Web App' | 'Healthcare' | 'E-commerce' | 'Services' | 'Blockchain' | 'Fintech' | 'EdTech';
 
+type ProjectIcon = ComponentType<{ className?: string }> | ReactNode;
+
 export interface ProjectStat {
-  icon: any; // Using any temporarily for icon flexibility
+  icon: ProjectIcon;
   value: string;
   label: string;
 }
@@ -22,13 +26,13 @@ export interface ProjectFeature {
 export interface ProcessStep {
   title: string;
   description: string;
-  icon: any; // Using any temporarily for icon flexibility
+  icon: ProjectIcon;
 }
 
 export interface TeamMember {
   title: string;
   description: string;
-  icon: any; // Using any temporarily for icon flexibility
+  icon: ProjectIcon;
 }
 
 export interface Testimonial {

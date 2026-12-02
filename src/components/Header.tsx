@@ -12,9 +12,10 @@ import {
   BrainCircuit,
   Cloud,
   ShieldCheck,
+  LogOut,
   type LucideIcon,
 } from "lucide-react";
-import { useLocation, Link } from "react-router-dom";
+import { useLocation, useNavigate, Link } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -58,11 +59,17 @@ const DROPDOWN_CLOSE_DELAY_MS = 120;
 
 export const Header = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, signOut } = useAuth();
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/');
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -200,9 +207,20 @@ export const Header = () => {
 
           <div className="flex items-center gap-2 sm:gap-3">
             {user && isAdmin && (
-              <Button asChild variant="ghost" size="sm" className="hidden xl:flex rounded-sm">
-                <Link to="/admin"><Shield className="w-4 h-4 mr-2" />Admin</Link>
-              </Button>
+              <>
+                <Button asChild variant="ghost" size="sm" className="hidden xl:flex rounded-sm">
+                  <Link to="/admin"><Shield className="w-4 h-4 mr-2" />Admin</Link>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="hidden xl:flex rounded-sm"
+                  onClick={handleSignOut}
+                  aria-label="Sign out"
+                >
+                  <LogOut className="w-4 h-4 mr-2" />Sign Out
+                </Button>
+              </>
             )}
             <Button asChild size="sm" className={cn(
               "hidden sm:flex rounded-sm font-semibold group",
@@ -252,6 +270,17 @@ export const Header = () => {
 
               <MobileNavLink to="/about-us">About</MobileNavLink>
               <MobileNavLink to="/contact-us">Contact</MobileNavLink>
+
+              {user && isAdmin && (
+                <div className="flex flex-col gap-2">
+                  <Button asChild className="w-full rounded-sm py-6">
+                    <Link to="/admin"><Shield className="w-4 h-4 mr-2" />Admin Panel</Link>
+                  </Button>
+                  <Button variant="outline" className="w-full rounded-sm py-6" onClick={handleSignOut}>
+                    <LogOut className="w-4 h-4 mr-2" />Sign Out
+                  </Button>
+                </div>
+              )}
 
               <Button asChild className="w-full rounded-sm py-6">
                 <Link to="/contact-us">Start a Project →</Link>

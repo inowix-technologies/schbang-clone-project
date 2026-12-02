@@ -122,7 +122,7 @@ export const QuoteForm = () => {
     setSubmitError(false);
     const result = await submitLead(values, eventId.current);
 
-    // Always continue to thank-you so Meta Lead fires even if Sheets/Supabase are down.
+    // Always continue to thank-you so Meta Lead fires even if the database is down.
     savePendingLead({
       eventId: eventId.current,
       firstName: values.fullName.trim().split(/\s+/)[0] ?? "",

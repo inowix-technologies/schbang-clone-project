@@ -9,16 +9,16 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Search, Calendar, Mail, Phone, Building, MessageSquare, Eye, Download, ExternalLink, AlertTriangle } from 'lucide-react';
+import { Search, Calendar, Mail, Phone, Building, MessageSquare, Eye, Download, AlertTriangle } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-
-const LEADS_SHEET_URL = 'https://docs.google.com/spreadsheets/d/14iZLzKxNtx32ZPekE6tXsQ2AhESq4Zem008D4rx7mxQ/edit';
 
 const SOURCE_LABELS: Record<string, string> = {
   website: 'Website contact',
   'ai-automation-lp': 'UAE landing page',
   'lp-healthcare-platforms': 'Healthcare landing page',
+  hackathon: 'Hackathon registration',
+  planner: 'Project planner',
 };
 
 const SOURCE_TABS = [
@@ -26,6 +26,8 @@ const SOURCE_TABS = [
   { value: 'website', label: 'Website' },
   { value: 'ai-automation-lp', label: 'UAE landing page' },
   { value: 'lp-healthcare-platforms', label: 'Healthcare landing page' },
+  { value: 'hackathon', label: 'Hackathon' },
+  { value: 'planner', label: 'Planner' },
   { value: 'other', label: 'Other' },
 ];
 
@@ -34,7 +36,12 @@ const sourceLabel = (source: string) => SOURCE_LABELS[source] ?? source;
 const matchesSource = (source: string, tab: string) =>
   tab === 'all' || (tab === 'other' ? !(source in SOURCE_LABELS) : source === tab);
 
-const csvCell = (value: string | null | undefined) => `"${(value ?? '').replace(/"/g, '""')}"`;
+/** Quote-doubles and neutralizes formula prefixes (= + - @ tab CR) so Excel/Sheets can't execute cell content. */
+const csvCell = (value: string | number | null | undefined) => {
+  let s = String(value ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return `"${s.replace(/"/g, '""')}"`;
+};
 
 interface Lead {
   id: string;
@@ -70,15 +77,17 @@ export const LeadsManager = () => {
       const { data, error } = await supabase
         .from('contact_leads')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(10000);
 
       if (error) throw error;
       setLeads(data || []);
-    } catch (error: any) {
-      setLoadError(error?.message || 'Unknown error');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      setLoadError(message);
       toast({
         title: "Error",
-        description: "Failed to fetch leads: " + error.message,
+        description: "Failed to fetch leads: " + message,
         variant: "destructive"
       });
     } finally {
@@ -104,10 +113,10 @@ export const LeadsManager = () => {
         description: "Lead status updated successfully!"
       });
       fetchLeads();
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to update lead: " + error.message,
+        description: "Failed to update lead: " + (error instanceof Error ? error.message : 'Unknown error'),
         variant: "destructive"
       });
     }
@@ -127,10 +136,10 @@ export const LeadsManager = () => {
         description: "Notes updated successfully!"
       });
       fetchLeads();
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to update notes: " + error.message,
+        description: "Failed to update notes: " + (error instanceof Error ? error.message : 'Unknown error'),
         variant: "destructive"
       });
     }
@@ -252,12 +261,6 @@ export const LeadsManager = () => {
             <Download className="mr-1.5 h-4 w-4" />
             Export CSV
           </Button>
-          <Button asChild variant="outline" size="sm" className="border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white">
-            <a href={LEADS_SHEET_URL} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="mr-1.5 h-4 w-4" />
-              Open Google Sheet
-            </a>
-          </Button>
         </div>
       </div>
 
@@ -265,11 +268,7 @@ export const LeadsManager = () => {
         <div role="alert" className="flex gap-3 rounded-lg border border-amber-400/40 bg-amber-400/10 p-4 text-sm text-amber-100">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
           <p>
-            Couldn't load leads from the database ({loadError}). New form submissions are still saved to the{' '}
-            <a href={LEADS_SHEET_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
-              Google Sheet
-            </a>{' '}
-            once its webhook is connected.
+            Couldn't load leads from the database ({loadError}). Check your connection and admin role, then reload.
           </p>
         </div>
       )}

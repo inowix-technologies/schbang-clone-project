@@ -117,7 +117,9 @@ export const VideoSection = () => {
         if (Math.abs(diff) > smallDiffThreshold) {
           try {
             videoEl.currentTime = newTime;
-          } catch {}
+          } catch {
+            // ignore seek errors (e.g. video not ready)
+          }
         }
 
         rafRef.current = requestAnimationFrame(loop);

@@ -27,8 +27,8 @@ export const useBlogs = (includeContent = false, statusFilter: 'all' | 'publishe
 
       if (error) throw error;
       setBlogs(data || []);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
       console.error('Error fetching blogs:', err);
     } finally {
       setIsLoading(false);
@@ -89,17 +89,14 @@ export const useBlog = (slug: string) => {
 
         if (error) throw error;
 
-        // Increment view count
+        // Increment view count via SECURITY DEFINER RPC (RLS blocks anon UPDATE)
         if (data) {
-          await supabase
-            .from('blogs')
-            .update({ views: (data.views || 0) + 1 })
-            .eq('id', data.id);
+          await supabase.rpc('increment_blog_views', { p_id: data.id });
         }
 
         setBlog(data);
-      } catch (err: any) {
-        setError(err.message);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
         console.error('Error fetching blog:', err);
       } finally {
         setIsLoading(false);

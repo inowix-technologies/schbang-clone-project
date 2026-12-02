@@ -49,10 +49,7 @@ const BlogPost = () => {
 
       setBlog(data);
 
-      await supabase
-        .from("blogs")
-        .update({ views: (data.views || 0) + 1 })
-        .eq("id", data.id);
+      await supabase.rpc("increment_blog_views", { p_id: data.id });
     } catch (error) {
       console.error("Error fetching blog:", error);
       setNotFound(true);

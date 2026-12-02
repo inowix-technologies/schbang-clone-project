@@ -6,7 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { ChevronRight, ChevronLeft, CheckCircle2 } from "lucide-react";
+import { ChevronRight, ChevronLeft, CheckCircle2, Loader2 } from "lucide-react";
+import { insertContactLead } from "@/lib/lead-webhook";
 
 interface MemberData {
   name: string;
@@ -16,9 +17,12 @@ interface MemberData {
   profileLink: string;
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const RegistrationForm = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [teamSize, setTeamSize] = useState<number>(3);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     teamName: "",
     track: "",
@@ -29,12 +33,64 @@ const RegistrationForm = () => {
   });
   const { toast } = useToast();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({
-      title: "Registration Submitted!",
-      description: "Redirecting to payment gateway...",
-    });
+    if (isSubmitting) return;
+
+    const members = formData.members.slice(0, teamSize);
+    if (!formData.teamName || !formData.track || !formData.teamPortfolio || !formData.superpower) {
+      toast({ title: "Missing details", description: "Please complete all required fields.", variant: "destructive" });
+      return;
+    }
+    if (members.some((m) => !m.name || !m.email || !m.roleOrCollege)) {
+      toast({ title: "Missing details", description: "Please fill every team member's name, email and role.", variant: "destructive" });
+      return;
+    }
+    if (members.some((m) => !EMAIL_RE.test(m.email))) {
+      toast({ title: "Invalid email", description: "One or more member emails are not valid.", variant: "destructive" });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const message = [
+        `Team: ${formData.teamName}`,
+        `Track: ${formData.track}`,
+        `Team size: ${teamSize}`,
+        `Portfolio: ${formData.teamPortfolio}`,
+        formData.achievements ? `Achievements: ${formData.achievements}` : null,
+        `Superpower: ${formData.superpower}`,
+        "",
+        ...members.map(
+          (m, i) =>
+            `Member ${i + 1}${i === 0 ? " (lead)" : ""}: ${m.name} <${m.email}> — ${m.status}, ${m.roleOrCollege} — ${m.profileLink}`,
+        ),
+      ]
+        .filter((line) => line !== null)
+        .join("\n");
+
+      await insertContactLead({
+        name: members[0].name,
+        email: members[0].email,
+        message: message.slice(0, 4000),
+        source: "hackathon",
+        subject: `Hackathon | ${formData.teamName} | ${formData.track}`,
+        company: `Team of ${teamSize}`,
+      });
+
+      toast({
+        title: "Registration Submitted!",
+        description: "Redirecting to payment gateway...",
+      });
+    } catch {
+      toast({
+        title: "We couldn't save your registration",
+        description: "Please try again in a moment.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleMemberChange = (index: number, field: keyof MemberData, value: string) => {
@@ -148,7 +204,7 @@ const RegistrationForm = () => {
                 </div>
 
                 <Button 
-                  type="default" 
+                  type="button" 
                   onClick={nextStep} 
                   disabled={!canProceedStep1}
                   size="lg" 
@@ -319,10 +375,17 @@ const RegistrationForm = () => {
                   <Button 
                     type="submit" 
                     size="lg" 
-                    variant="green" 
-                    className="flex-1 glow-card-green"
+                    className="flex-1 glow-card-green bg-[hsl(var(--accent-green))] text-[hsl(var(--accent-green-foreground))] hover:opacity-90"
+                    disabled={isSubmitting}
                   >
-                    Submit & Proceed to Pay ₹500
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                        Submitting...
+                      </>
+                    ) : (
+                      "Submit & Proceed to Pay ₹500"
+                    )}
                   </Button>
                 </div>
               </div>

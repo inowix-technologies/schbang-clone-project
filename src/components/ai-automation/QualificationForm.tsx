@@ -277,7 +277,7 @@ export const QualificationForm = () => {
     setSubmitError(false);
     const ok = await sendLead(buildPayload("complete", phoneE164));
 
-    // Always continue to thank-you so Meta Lead fires even if Sheets/Supabase are down.
+    // Always continue to thank-you so Meta Lead fires even if the database is down.
     saveSubmission({
       leadId: leadId.current,
       firstName: values.fullName.trim().split(/\s+/)[0] ?? "",

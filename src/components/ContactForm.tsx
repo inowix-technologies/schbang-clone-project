@@ -1,18 +1,18 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { ArrowRight, Clock, Loader2, Mail, ShieldCheck } from 'lucide-react';
 import { z } from 'zod';
 import { cn } from '@/lib/utils';
 import { LEAD_FALLBACK_EMAIL, buildLeadMailto } from '@/lib/lead-email-fallback';
-import { LEADS_WEBHOOK_URL, deliverLead, insertContactLead, postLeadToWebhook } from '@/lib/lead-webhook';
+import { insertContactLead } from '@/lib/lead-webhook';
 
 const MESSAGE_MAX = 1000;
 const LEAD_SOURCE = 'website';
+const MIN_FILL_TIME_MS = 3000;
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100),
@@ -37,6 +37,9 @@ export const ContactForm = () => {
     email: '',
     message: ''
   });
+  const mountedAt = useRef(Date.now());
+  // Read from the DOM rather than state: bots often set .value without firing input events.
+  const honeypotRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const fallbackMailto = buildLeadMailto(`Project enquiry from ${formData.name.trim() || 'website visitor'}`, {
@@ -52,26 +55,20 @@ export const ContactForm = () => {
 
     try {
       const validatedData = contactSchema.parse(formData);
-      const delivered = await deliverLead({
-        webhook: () => postLeadToWebhook(LEADS_WEBHOOK_URL, {
-          source: LEAD_SOURCE,
-          stage: 'complete',
-          full_name: validatedData.name,
-          email: validatedData.email,
-          message: validatedData.message,
-          page_url: window.location.href,
-          referrer: document.referrer,
-          submitted_at: new Date().toISOString(),
-        }),
-        supabase: () => insertContactLead({
-          name: validatedData.name,
-          email: validatedData.email,
-          message: validatedData.message,
-          source: LEAD_SOURCE,
-        }),
-      });
 
-      if (!delivered) throw new Error('No lead destination accepted the message');
+      const looksLikeBot = Boolean(honeypotRef.current?.value) || Date.now() - mountedAt.current < MIN_FILL_TIME_MS;
+      if (looksLikeBot) {
+        // Pretend success so bots get no feedback signal.
+        setFormData({ name: '', email: '', message: '' });
+        return;
+      }
+
+      await insertContactLead({
+        name: validatedData.name,
+        email: validatedData.email,
+        message: validatedData.message,
+        source: LEAD_SOURCE,
+      });
 
       toast({
         title: "Message sent",
@@ -113,6 +110,20 @@ export const ContactForm = () => {
       </div>
 
       <form onSubmit={handleSubmit} className="relative space-y-5">
+        {/* Honeypot: hidden from people, irresistible to bots. */}
+        <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+          <label htmlFor="company_website">Company website</label>
+          <input
+            ref={honeypotRef}
+            id="company_website"
+            name="company_website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            defaultValue=""
+          />
+        </div>
+
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="name" className={labelClass}>Name</Label>

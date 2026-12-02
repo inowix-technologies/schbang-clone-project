@@ -53,7 +53,7 @@ const Admin = () => {
 
         <div className="bg-inowix-surface/50 backdrop-blur-md rounded-2xl border border-border/40 p-6">
           <Tabs defaultValue="products" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 lg:grid-cols-6 mb-6">
+            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 mb-6">
               <TabsTrigger value="products"><Package className="w-4 h-4 mr-2 hidden sm:inline" />Products</TabsTrigger>
               <TabsTrigger value="case-studies"><Briefcase className="w-4 h-4 mr-2 hidden sm:inline" />Case Studies</TabsTrigger>
               <TabsTrigger value="blogs"><FileText className="w-4 h-4 mr-2 hidden sm:inline" />Blogs</TabsTrigger>

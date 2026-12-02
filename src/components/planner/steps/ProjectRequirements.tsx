@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ProjectRequirementsData } from "../PlannerFlow";
+import { insertContactLead } from "@/lib/lead-webhook";
 
 interface ProjectRequirementsProps {
   projectData: ProjectRequirementsData;
@@ -42,10 +43,13 @@ const timelineOptions = [
   'Flexible'
 ];
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export const ProjectRequirements = ({ projectData, onComplete, onBack }: ProjectRequirementsProps) => {
   const [formData, setFormData] = useState<ProjectRequirementsData>(projectData);
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>(projectData.features || []);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [emailError, setEmailError] = useState<string | null>(null);
 
   const commonFeatures = [
     'User Authentication',
@@ -76,17 +80,45 @@ export const ProjectRequirements = ({ projectData, onComplete, onBack }: Project
 
   const handleSubmit = async () => {
     if (!formData.type || !formData.name || !formData.email) return;
+    if (!EMAIL_RE.test(formData.email.trim())) {
+      setEmailError("Enter a valid email address");
+      return;
+    }
+    setEmailError(null);
 
     setIsSubmitting(true);
-    
-    // Simulate validation delay
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
+
+    try {
+      const typeLabel = projectTypes.find((t) => t.id === formData.type)?.name ?? formData.type;
+      const message = [
+        `Project type: ${typeLabel}`,
+        `Project name: ${formData.name}`,
+        formData.budget ? `Budget: ${formData.budget}` : null,
+        formData.timeline ? `Timeline: ${formData.timeline}` : null,
+        formData.description ? `Description: ${formData.description}` : null,
+        selectedFeatures.length ? `Features: ${selectedFeatures.join(", ")}` : null,
+        formData.technical_requirements ? `Technical requirements: ${formData.technical_requirements}` : null,
+      ]
+        .filter((line) => line !== null)
+        .join("\n");
+
+      // Fire-and-forget so a slow network never blocks plan generation.
+      insertContactLead({
+        name: formData.name,
+        email: formData.email.trim(),
+        message: message.slice(0, 4000),
+        source: "planner",
+        subject: `Planner | ${typeLabel} | ${formData.name}`,
+      }).catch(() => {});
+    } catch {
+      // Lead save failure must not block the plan flow.
+    }
+
     onComplete({
       ...formData,
       features: selectedFeatures,
     });
-    
+
     setIsSubmitting(false);
   };
 
@@ -155,10 +187,17 @@ export const ProjectRequirements = ({ projectData, onComplete, onBack }: Project
               id="email"
               type="email"
               value={formData.email}
-              onChange={(e) => handleInputChange('email', e.target.value)}
+              onChange={(e) => {
+                handleInputChange('email', e.target.value);
+                if (emailError) setEmailError(null);
+              }}
               placeholder="your@email.com"
+              aria-invalid={emailError ? true : undefined}
               className="bg-planner-surface border-planner-border text-planner-text-primary placeholder:text-planner-text-muted"
             />
+            {emailError && (
+              <p role="alert" className="text-sm text-red-500">{emailError}</p>
+            )}
           </div>
         </div>
 

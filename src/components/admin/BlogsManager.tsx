@@ -56,10 +56,10 @@ export const BlogsManager = () => {
 
       if (error) throw error;
       setBlogs(data || []);
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to fetch blogs: " + error.message,
+        description: "Failed to fetch blogs: " + (error instanceof Error ? error.message : String(error)),
         variant: "destructive"
       });
     } finally {
@@ -135,10 +135,10 @@ export const BlogsManager = () => {
         tags: ''
       });
       fetchBlogs();
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to save blog: " + error.message,
+        description: "Failed to save blog: " + (error instanceof Error ? error.message : String(error)),
         variant: "destructive"
       });
     }
@@ -174,10 +174,10 @@ export const BlogsManager = () => {
         description: "Blog deleted successfully!"
       });
       fetchBlogs();
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to delete blog: " + error.message,
+        description: "Failed to delete blog: " + (error instanceof Error ? error.message : String(error)),
         variant: "destructive"
       });
     }
@@ -203,7 +203,12 @@ export const BlogsManager = () => {
               className="pl-10 bg-white/10 border-white/20 text-white placeholder:text-white/50"
             />
           </div>
-          <Select value={statusFilter} onValueChange={(value: any) => setStatusFilter(value)}>
+          <Select
+            value={statusFilter}
+            onValueChange={(value) =>
+              setStatusFilter(value as 'all' | 'draft' | 'published' | 'archived')
+            }
+          >
             <SelectTrigger className="w-full sm:w-[180px] bg-white/10 border-white/20 text-white">
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>

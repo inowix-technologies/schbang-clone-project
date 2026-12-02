@@ -62,6 +62,281 @@ export type Database = {
         }
         Relationships: []
       }
+      case_studies: {
+        Row: {
+          category: string | null
+          color_variant: number | null
+          created_at: string | null
+          description: string | null
+          hero_image_url: string | null
+          id: string
+          is_featured: boolean | null
+          seo_description: string | null
+          seo_title: string | null
+          short_description: string | null
+          slug: string
+          sort_order: number | null
+          status: Database["public"]["Enums"]["publish_status"] | null
+          subtitle: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          category?: string | null
+          color_variant?: number | null
+          created_at?: string | null
+          description?: string | null
+          hero_image_url?: string | null
+          id?: string
+          is_featured?: boolean | null
+          seo_description?: string | null
+          seo_title?: string | null
+          short_description?: string | null
+          slug: string
+          sort_order?: number | null
+          status?: Database["public"]["Enums"]["publish_status"] | null
+          subtitle?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          category?: string | null
+          color_variant?: number | null
+          created_at?: string | null
+          description?: string | null
+          hero_image_url?: string | null
+          id?: string
+          is_featured?: boolean | null
+          seo_description?: string | null
+          seo_title?: string | null
+          short_description?: string | null
+          slug?: string
+          sort_order?: number | null
+          status?: Database["public"]["Enums"]["publish_status"] | null
+          subtitle?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      case_study_images: {
+        Row: {
+          caption: string | null
+          case_study_id: string
+          id: string
+          image_url: string
+          sort_order: number | null
+        }
+        Insert: {
+          caption?: string | null
+          case_study_id: string
+          id?: string
+          image_url: string
+          sort_order?: number | null
+        }
+        Update: {
+          caption?: string | null
+          case_study_id?: string
+          id?: string
+          image_url?: string
+          sort_order?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_study_images_case_study_id_fkey"
+            columns: ["case_study_id"]
+            isOneToOne: false
+            referencedRelation: "case_studies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      case_study_industries: {
+        Row: {
+          case_study_id: string | null
+          industry_id: string | null
+        }
+        Insert: {
+          case_study_id?: string | null
+          industry_id?: string | null
+        }
+        Update: {
+          case_study_id?: string | null
+          industry_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_study_industries_case_study_id_fkey"
+            columns: ["case_study_id"]
+            isOneToOne: false
+            referencedRelation: "case_studies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "case_study_industries_industry_id_fkey"
+            columns: ["industry_id"]
+            isOneToOne: false
+            referencedRelation: "industries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      case_study_products: {
+        Row: {
+          case_study_id: string | null
+          product_id: string | null
+        }
+        Insert: {
+          case_study_id?: string | null
+          product_id?: string | null
+        }
+        Update: {
+          case_study_id?: string | null
+          product_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_study_products_case_study_id_fkey"
+            columns: ["case_study_id"]
+            isOneToOne: false
+            referencedRelation: "case_studies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "case_study_products_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      case_study_sections: {
+        Row: {
+          case_study_id: string
+          content: string | null
+          id: string
+          section_type: string
+          sort_order: number | null
+          title: string
+        }
+        Insert: {
+          case_study_id: string
+          content?: string | null
+          id?: string
+          section_type: string
+          sort_order?: number | null
+          title: string
+        }
+        Update: {
+          case_study_id?: string
+          content?: string | null
+          id?: string
+          section_type?: string
+          sort_order?: number | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_study_sections_case_study_id_fkey"
+            columns: ["case_study_id"]
+            isOneToOne: false
+            referencedRelation: "case_studies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      case_study_services: {
+        Row: {
+          case_study_id: string | null
+          service_id: string | null
+        }
+        Insert: {
+          case_study_id?: string | null
+          service_id?: string | null
+        }
+        Update: {
+          case_study_id?: string | null
+          service_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_study_services_case_study_id_fkey"
+            columns: ["case_study_id"]
+            isOneToOne: false
+            referencedRelation: "case_studies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "case_study_services_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      case_study_stats: {
+        Row: {
+          case_study_id: string
+          id: string
+          label: string
+          sort_order: number | null
+          value: string
+        }
+        Insert: {
+          case_study_id: string
+          id?: string
+          label: string
+          sort_order?: number | null
+          value: string
+        }
+        Update: {
+          case_study_id?: string
+          id?: string
+          label?: string
+          sort_order?: number | null
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_study_stats_case_study_id_fkey"
+            columns: ["case_study_id"]
+            isOneToOne: false
+            referencedRelation: "case_studies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      case_study_technologies: {
+        Row: {
+          case_study_id: string
+          category: string
+          id: string
+          items: string[]
+        }
+        Insert: {
+          case_study_id: string
+          category: string
+          id?: string
+          items?: string[]
+        }
+        Update: {
+          case_study_id?: string
+          category?: string
+          id?: string
+          items?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_study_technologies_case_study_id_fkey"
+            columns: ["case_study_id"]
+            isOneToOne: false
+            referencedRelation: "case_studies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contact_leads: {
         Row: {
           company: string | null
@@ -107,6 +382,293 @@ export type Database = {
         }
         Relationships: []
       }
+      industries: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          icon: string | null
+          id: string
+          name: string
+          slug: string
+          sort_order: number | null
+          status: Database["public"]["Enums"]["publish_status"] | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name: string
+          slug: string
+          sort_order?: number | null
+          status?: Database["public"]["Enums"]["publish_status"] | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name?: string
+          slug?: string
+          sort_order?: number | null
+          status?: Database["public"]["Enums"]["publish_status"] | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      product_features: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          product_id: string
+          sort_order: number | null
+          title: string
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          product_id: string
+          sort_order?: number | null
+          title: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          product_id?: string
+          sort_order?: number | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_features_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_industries: {
+        Row: {
+          industry_id: string | null
+          product_id: string | null
+        }
+        Insert: {
+          industry_id?: string | null
+          product_id?: string | null
+        }
+        Update: {
+          industry_id?: string | null
+          product_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_industries_industry_id_fkey"
+            columns: ["industry_id"]
+            isOneToOne: false
+            referencedRelation: "industries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_industries_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_metrics: {
+        Row: {
+          id: string
+          label: string
+          product_id: string
+          sort_order: number | null
+          value: string
+        }
+        Insert: {
+          id?: string
+          label: string
+          product_id: string
+          sort_order?: number | null
+          value: string
+        }
+        Update: {
+          id?: string
+          label?: string
+          product_id?: string
+          sort_order?: number | null
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_metrics_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_screenshots: {
+        Row: {
+          caption: string | null
+          id: string
+          image_url: string
+          product_id: string
+          sort_order: number | null
+        }
+        Insert: {
+          caption?: string | null
+          id?: string
+          image_url: string
+          product_id: string
+          sort_order?: number | null
+        }
+        Update: {
+          caption?: string | null
+          id?: string
+          image_url?: string
+          product_id?: string
+          sort_order?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_screenshots_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_services: {
+        Row: {
+          product_id: string | null
+          service_id: string | null
+        }
+        Insert: {
+          product_id?: string | null
+          service_id?: string | null
+        }
+        Update: {
+          product_id?: string | null
+          service_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_services_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_services_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_technologies: {
+        Row: {
+          id: string
+          name: string
+          product_id: string
+          sort_order: number | null
+        }
+        Insert: {
+          id?: string
+          name: string
+          product_id: string
+          sort_order?: number | null
+        }
+        Update: {
+          id?: string
+          name?: string
+          product_id?: string
+          sort_order?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_technologies_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          accent_color: string | null
+          cta_text: string | null
+          cta_url: string | null
+          created_at: string | null
+          description: string | null
+          external_url: string | null
+          hero_visual_url: string | null
+          id: string
+          is_featured: boolean | null
+          logo_url: string | null
+          name: string
+          seo_description: string | null
+          seo_title: string | null
+          slug: string
+          sort_order: number | null
+          status: Database["public"]["Enums"]["publish_status"] | null
+          tagline: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          accent_color?: string | null
+          cta_text?: string | null
+          cta_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          external_url?: string | null
+          hero_visual_url?: string | null
+          id?: string
+          is_featured?: boolean | null
+          logo_url?: string | null
+          name: string
+          seo_description?: string | null
+          seo_title?: string | null
+          slug: string
+          sort_order?: number | null
+          status?: Database["public"]["Enums"]["publish_status"] | null
+          tagline?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          accent_color?: string | null
+          cta_text?: string | null
+          cta_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          external_url?: string | null
+          hero_visual_url?: string | null
+          id?: string
+          is_featured?: boolean | null
+          logo_url?: string | null
+          name?: string
+          seo_description?: string | null
+          seo_title?: string | null
+          slug?: string
+          sort_order?: number | null
+          status?: Database["public"]["Enums"]["publish_status"] | null
+          tagline?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -130,6 +692,80 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      service_items: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          name: string
+          service_id: string
+          sort_order: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          name: string
+          service_id: string
+          sort_order?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+          service_id?: string
+          sort_order?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_items_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      services: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          icon: string | null
+          id: string
+          name: string
+          slug: string
+          sort_order: number | null
+          status: Database["public"]["Enums"]["publish_status"] | null
+          tagline: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name: string
+          slug: string
+          sort_order?: number | null
+          status?: Database["public"]["Enums"]["publish_status"] | null
+          tagline?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name?: string
+          slug?: string
+          sort_order?: number | null
+          status?: Database["public"]["Enums"]["publish_status"] | null
+          tagline?: string | null
           updated_at?: string | null
         }
         Relationships: []
@@ -164,9 +800,14 @@ export type Database = {
         Args: { user_id: string }
         Returns: boolean
       }
+      increment_blog_views: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       blog_status: "draft" | "published" | "archived"
+      publish_status: "draft" | "published" | "archived"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -295,6 +936,7 @@ export const Constants = {
   public: {
     Enums: {
       blog_status: ["draft", "published", "archived"],
+      publish_status: ["draft", "published", "archived"],
     },
   },
 } as const

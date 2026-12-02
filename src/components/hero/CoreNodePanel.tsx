@@ -13,6 +13,9 @@ import { cn } from "@/lib/utils";
 
 export type CoreNodeId = "core" | ProductSlug | ProjectSlug;
 
+/** Nodes that sit on the hero orbit — only these have fixed angles. */
+export type OrbitalNodeId = "core" | "com-ai" | "beacon" | "red-cli" | "srl-logistics" | "swiftgo" | "babyland";
+
 interface CoreNodePanelProps {
   nodeId: CoreNodeId;
   variant?: "overlay" | "inline" | "drawer";
@@ -125,7 +128,7 @@ export function polarToXY(angleDeg: number, radius: number, cx = 50, cy = 50) {
   return { x: cx + radius * Math.cos(rad), y: cy + radius * Math.sin(rad) };
 }
 
-export const CORE_NODE_ANGLES: Record<CoreNodeId, number> = {
+export const CORE_NODE_ANGLES: Record<OrbitalNodeId, number> = {
   core: 0,
   "com-ai": -90,
   beacon: -30,
@@ -135,7 +138,7 @@ export const CORE_NODE_ANGLES: Record<CoreNodeId, number> = {
   babyland: 210,
 };
 
-export const ORBIT_NODE_IDS: CoreNodeId[] = [
+export const ORBIT_NODE_IDS: OrbitalNodeId[] = [
   "com-ai",
   "beacon",
   "red-cli",
